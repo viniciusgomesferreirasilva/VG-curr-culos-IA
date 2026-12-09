@@ -1,33 +1,33 @@
 # VG Currículos IA
 
-Aplicação web para apoiar a criação de currículos, cartas de apresentação e preparação para entrevistas com recursos de inteligência artificial.
+An experimental web app that supports resume and cover-letter drafting and interview preparation with AI features.
 
-## Tecnologias
+## Technologies
 
-React, TypeScript, Vite, Express e integração com Google Gemini.
+React, TypeScript, Vite, Express, and Google Gemini integration.
 
-## Executar localmente
+## Run locally
 
-1. Instale Node.js e npm.
-2. Copie `.env.example` para `.env` e preencha a variável de ambiente necessária para a integração com a IA. Não publique chaves de API.
-3. Instale as dependências: `npm install`.
-4. Inicie o projeto: `npm run dev`.
-5. Abra o endereço local exibido no terminal.
+1. Install Node.js and npm.
+2. Copy `.env.example` to `.env` and set the environment variable required for the AI integration. Never commit API keys.
+3. Install dependencies with `npm install`.
+4. Start the app with `npm run dev`.
+5. Open the local address shown in the terminal.
 
-Para gerar a versão de produção, use `npm run build`. Para iniciar o servidor compilado, use `npm run start`.
+Build with `npm run build`; start the compiled server with `npm run start`.
 
-## Capturas de tela
+## Screenshots
 
-Adicione aqui imagens próprias da aplicação quando estiverem disponíveis, por exemplo em `docs/screenshots/`.
+Add current screenshots of the application here when available, for example under `docs/screenshots/`.
 
-## O que estou aprendendo
+## What I am learning
 
-Este projeto me permite estudar a organização de uma aplicação React com TypeScript, a configuração de um servidor e a integração com um serviço de IA.
+This project is a place to study a React app with TypeScript, server configuration, and integration with an AI service.
 
-## Uso de IA e autoria
+## AI use and authorship
 
-Este projeto usa uma integração com Google Gemini como parte da funcionalidade. A presença da integração não descreve, por si só, quem escreveu cada trecho. Ao apresentar o projeto, vou identificar claramente o que implementei, o que adaptei e onde usei assistência de ferramentas de IA, mantendo apenas afirmações que eu consiga explicar.
+The application includes a Google Gemini integration. That does not identify who wrote each section. When presenting the project, describe what you implemented, adapted, and reviewed, and include only details you can explain.
 
-## Estado
+## Status
 
-Projeto em desenvolvimento. Verifique a configuração e os recursos disponíveis no código antes de usar.
+Work in progress. Check the current code and configuration before using the app.
