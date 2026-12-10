@@ -115,15 +115,14 @@ app.post('/api/generate-resume', async (req: Request, res: Response) => {
 
     if (!ai) {
       // Return enhanced resume with intelligent local ATS optimizations
-      const enhancedSummary = resumeData.summary && resumeData.summary.trim().length > 0
-        ? `${resumeData.summary.trim()} Profissional com histórico comprovado de entregas com excelência técnica, foco em metas corporativas e constante atualização com as melhores práticas de mercado.`
-        : `Profissional dedicado e dinâmico na área de ${resumeData.personalInfo?.targetTitle || 'sua especialidade'}, com sólido conhecimento técnico, visão estratégica e facilidade de adaptação em equipes multidisciplinares.`;
+      // Keep the candidate's own summary; never add unverified claims.
+      const enhancedSummary = typeof resumeData.summary === 'string' ? resumeData.summary : '';
 
       const generatedCoverLetter = resumeData.coverLetter || `Prezado(a) Recrutador(a),
 
 Gostaria de manifestar meu grande interesse na oportunidade de ${resumeData.personalInfo?.targetTitle || 'atuação profissional'}. Acompanho com admiração o trabalho desenvolvido por sua organização e acredito que meu perfil técnico e competências interpessoais agregarão alto valor aos projetos da equipe.
 
-Ao longo de minha experiência, desenvolvi sólida habilidade para solucionar problemas com agilidade, comunicação clara e compromisso permanente com a qualidade das entregas. Sou motivado por novos desafios e mantenho uma postura constante de aprendizado e colaboração.
+Quero contribuir com responsabilidade, aprender com a equipe e desenvolver minhas habilidades na função. As informações sobre minha formação, conhecimentos e experiências estão descritas no currículo e podem ser conversadas durante o processo seletivo.
 
 Agradeço pela consideração de minha candidatura e coloco-me à inteira disposição para uma entrevista técnica e comportamental.
 
@@ -157,12 +156,11 @@ Habilidades: ${(resumeData.skills || []).join(', ')}
 Vaga de Interesse / Descrição da vaga: ${resumeData.targetJobDescription || 'Não especificada'}
 
 INSTRUÇÕES ESPECÍFICAS:
-1. "enhancedSummary": Crie um resumo profissional de alto impacto (3 a 4 frases bem articuladas), destacando anos de experiência ou especialização em ${targetTitle}, principais competências técnicas e diferencial competitivo.
-2. "enhancedExperiences": ${hasExperiences 
-  ? 'Reescreva as experiências fornecidas mantendo os IDs originais. Para cada experiência, crie de 2 a 4 conquistas (highlights) começando com verbos de ação no passado, contextualizando ações e resultados quantitativos ou qualitativos.'
-  : `Como o usuário ainda não adicionou experiências, crie 1 ou 2 experiências altamente realistas e relevantes para o cargo de ${targetTitle}, com IDs únicos no formato 'exp_ai_1', com cargo, empresa fictícia plausível, datas recentes e 3 conquistas sólidas.`}
-3. "recommendedSkills": Forneça de 6 a 10 competências técnicas e comportamentais mais valorizadas para ${targetTitle}.
-4. "coverLetter": Redija uma carta de apresentação formal, elegante e persuasiva de 3 a 4 parágrafos adaptada para a vaga.
+1. "enhancedSummary": Reescreva o resumo usando somente fatos explicitamente presentes nos dados fornecidos. Não invente anos de experiência, senioridade, resultados, métricas, especializações ou competências. Se faltarem informações, use linguagem neutra e mantenha o resumo curto.
+2. "enhancedExperiences": Preserve as experiências fornecidas exatamente como foram informadas. Nunca crie empresas, cargos, datas, atividades, conquistas ou resultados. Se o candidato não informou experiências, retorne uma lista vazia.
+3. "recommendedSkills": Sugira competências separadamente, como itens para o candidato estudar ou confirmar. Não as apresente como habilidades que ele já possui.
+4. "coverLetter": Redija uma carta formal usando somente informações fornecidas. Não afirme experiência, resultados, certificações ou domínio técnico que não estejam nos dados.
+5. Se não houver dados suficientes para uma afirmação, omita-a em vez de completar com suposições.
 
 Retorne EXCLUSIVAMENTE um objeto JSON válido (sem qualquer bloco de markdown em volta, sem \`\`\`json):
 {
@@ -197,27 +195,11 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem qualquer bloco de markdown em
     const parsed = extractJson(aiResponse.text);
 
     if (parsed) {
-      const mergedSkills = Array.from(new Set([
-        ...(resumeData.skills || []),
-        ...(Array.isArray(parsed.recommendedSkills) ? parsed.recommendedSkills : [])
-      ])).filter(s => typeof s === 'string' && s.trim().length > 0);
-
-      // Sanitize experiences
-      let finalExperiences = resumeData.experiences || [];
-      if (Array.isArray(parsed.enhancedExperiences) && parsed.enhancedExperiences.length > 0) {
-        finalExperiences = parsed.enhancedExperiences.map((exp: any, idx: number) => ({
-          id: exp.id || `exp_${Date.now()}_${idx}`,
-          role: exp.role || 'Cargo',
-          company: exp.company || 'Empresa',
-          location: exp.location || '',
-          startDate: exp.startDate || '',
-          endDate: exp.endDate || '',
-          current: !!exp.current,
-          highlights: Array.isArray(exp.highlights) 
-            ? exp.highlights.filter((h: any) => typeof h === 'string' && h.trim().length > 0)
-            : []
-        }));
-      }
+      // Suggestions must not silently become candidate skills or experience.
+      const suggestedSkills = Array.isArray(parsed.recommendedSkills)
+        ? parsed.recommendedSkills.filter((skill: any) => typeof skill === 'string' && skill.trim().length > 0)
+        : [];
+      const finalExperiences = Array.isArray(resumeData.experiences) ? resumeData.experiences : [];
 
       return res.json({
         success: true,
@@ -225,7 +207,8 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem qualquer bloco de markdown em
           ...resumeData,
           summary: parsed.enhancedSummary || resumeData.summary,
           experiences: finalExperiences,
-          skills: mergedSkills.length > 0 ? mergedSkills : resumeData.skills,
+          skills: Array.isArray(resumeData.skills) ? resumeData.skills : [],
+          suggestedSkills,
           coverLetter: parsed.coverLetter || resumeData.coverLetter
         }
       });
