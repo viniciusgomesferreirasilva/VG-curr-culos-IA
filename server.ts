@@ -141,8 +141,6 @@ ${resumeData.personalInfo?.phone || ''} | ${resumeData.personalInfo?.email || ''
     }
 
     const targetTitle = resumeData.personalInfo?.targetTitle || 'Profissional';
-    const hasExperiences = Array.isArray(resumeData.experiences) && resumeData.experiences.length > 0;
-
     const prompt = `Você é a VG IA, consultora sênior em Recursos Humanos e especialista em aprovação em sistemas ATS (Applicant Tracking Systems) como Gupy, LinkedIn e Kenoby.
 Seu objetivo é transformar e elevar o nível profissional do currículo a seguir, garantindo conformidade total com filtros ATS, foco em conquistas mensuráveis, verbos de ação fortes e palavras-chave de alto impacto.
 
