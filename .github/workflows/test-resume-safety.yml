@@ -1,17 +1,17 @@
-name: Resume data integrity tests
+name: Resume data integrity and build checks
 
 on:
   push:
     paths:
-      - "src/resume-safety.mjs"
-      - "tests/resume-safety.test.mjs"
+      - "src/**"
+      - "tests/**"
       - "package.json"
       - "server.ts"
       - ".github/workflows/test-resume-safety.yml"
   pull_request:
     paths:
-      - "src/resume-safety.mjs"
-      - "tests/resume-safety.test.mjs"
+      - "src/**"
+      - "tests/**"
       - "package.json"
       - "server.ts"
       - ".github/workflows/test-resume-safety.yml"
@@ -20,11 +20,18 @@ permissions:
   contents: read
 
 jobs:
-  tests:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm test
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Run data integrity tests
+        run: npm test
+      - name: Type-check the project
+        run: npm run lint
+      - name: Build frontend and server
+        run: npm run build
