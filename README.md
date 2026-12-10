@@ -24,9 +24,15 @@ Add current screenshots of the application here when available, for example unde
 
 This project is a place to study a React app with TypeScript, server configuration, and integration with an AI service.
 
-## AI use and authorship
+## AI use, factual accuracy, and authorship
 
-The application includes a Google Gemini integration. That does not identify who wrote each section. When presenting the project, describe what you implemented, adapted, and reviewed, and include only details you can explain.
+The application includes a Google Gemini integration. Generated text is a draft and must be checked by the candidate before use.
+
+The resume-generation endpoint is designed not to create fictional employers, roles, dates, achievements, or results. Existing experience entries are preserved from the candidate's input, and suggested skills are kept separate from the candidate's declared skills. The candidate remains responsible for confirming every statement before exporting or sharing a resume.
+
+This safeguard reduces the risk of invented resume content, but it does not guarantee that every generated sentence is factually correct. Review all generated text and correct or remove unsupported claims.
+
+When presenting this project, describe what you implemented, adapted, and reviewed, and include only details you can explain.
 
 ## Status
 
