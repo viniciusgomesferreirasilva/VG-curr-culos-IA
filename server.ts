@@ -3,6 +3,7 @@ import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
+import { preserveCandidateFacts } from './src/resume-safety.mjs';
 
 dotenv.config();
 
@@ -193,11 +194,12 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem qualquer bloco de markdown em
     const parsed = extractJson(aiResponse.text);
 
     if (parsed) {
-      // Suggestions must not silently become candidate skills or experience.
-      const suggestedSkills = Array.isArray(parsed.recommendedSkills)
-        ? parsed.recommendedSkills.filter((skill: any) => typeof skill === 'string' && skill.trim().length > 0)
-        : [];
-      const finalExperiences = Array.isArray(resumeData.experiences) ? resumeData.experiences : [];
+      // Keep candidate-provided facts separate from AI suggestions.
+      const {
+        experiences: finalExperiences,
+        skills: candidateSkills,
+        suggestedSkills
+      } = preserveCandidateFacts(resumeData, parsed);
 
       return res.json({
         success: true,
@@ -205,7 +207,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem qualquer bloco de markdown em
           ...resumeData,
           summary: parsed.enhancedSummary || resumeData.summary,
           experiences: finalExperiences,
-          skills: Array.isArray(resumeData.skills) ? resumeData.skills : [],
+          skills: candidateSkills,
           suggestedSkills,
           coverLetter: parsed.coverLetter || resumeData.coverLetter
         }
