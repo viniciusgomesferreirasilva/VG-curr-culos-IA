@@ -14,7 +14,7 @@ React, TypeScript, Vite, Express, and Google Gemini integration.
 4. Start the app with `npm run dev`.
 5. Open the local address shown in the terminal.
 
-Build with `npm run build`; start the compiled server with `npm run start`.
+Build with `npm run build`; start the compiled server with `npm run start`. Run the focused data-integrity tests with `npm test` (Node.js built-in test runner; no extra test framework is required).
 
 ## Screenshots
 
